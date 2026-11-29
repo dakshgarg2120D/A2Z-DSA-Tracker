@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A2Z DSA Tracker</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f7fb;--card:#fff;--text:#1d2433;--muted:#6b7488;--line:#e3e6ef;--acc:#4f46e5;--ok:#16a34a;--okbg:#e8f7ee;--today:#eef0ff;--warn:#f97316}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141b;--card:#1b1e28;--text:#e8eaf2;--muted:#9aa2b5;--line:#2b3040;--acc:#8b87ff;--ok:#4ade80;--okbg:#17301f;--today:#23263a;--warn:#fb923c}}
+:root[data-theme="dark"]{--bg:#12141b;--card:#1b1e28;--text:#e8eaf2;--muted:#9aa2b5;--line:#2b3040;--acc:#8b87ff;--ok:#4ade80;--okbg:#17301f;--today:#23263a;--warn:#fb923c}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 14px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.top label{color:var(--muted);font-size:13px}
+select,input[type=date]{font:inherit;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.pill{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.pill.live{color:var(--ok);border-color:var(--ok)}
+.pill.err{color:var(--warn);border-color:var(--warn)}
+.ro{background:var(--today);border:1px solid var(--acc);color:var(--acc);padding:8px 12px;border-radius:10px;margin-bottom:12px;font-weight:600;display:none}
+.banner{background:var(--card);border:1px solid var(--warn);color:var(--warn);padding:10px 12px;border-radius:10px;margin-bottom:12px;display:none}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.tm{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.tm.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.tm b{display:block}
+.tm span{color:var(--muted);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:24px}
+.stat span{color:var(--muted);font-size:12px}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 16px}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:1020px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0;background:var(--card)}
+td.c,th.c{text-align:center}
+tr.today td{background:var(--today)}
+tr.done td{background:var(--okbg)}
+tr.week td{background:var(--bg);font-weight:600;color:var(--acc);font-size:13px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);cursor:pointer}
+input:disabled,.cf:disabled{cursor:not-allowed;opacity:.7}
+.cf{width:28px;height:28px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);color:var(--text);font-weight:700;padding:0;cursor:pointer}
+.cf.on{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+.cf.x{background:var(--bg);color:var(--warn);border-color:var(--warn)}
+.topic{font-weight:500}
+.st{font-size:12px;font-weight:600}
+.st.d{color:var(--ok)}.st.p{color:var(--muted)}.st.m{color:var(--warn)}
+.fire{font-weight:700}
+.nt{width:100%;min-width:220px;font:inherit;font-size:13px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+.nt:focus{outline:2px solid var(--acc);border-color:transparent}
+.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:16px}
+.note h2{font-size:16px;margin:0 0 6px}
+.note ul{margin:6px 0 0;padding-left:20px}
+button{font:inherit;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+#login{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+#login .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;max-width:380px;width:100%;text-align:center}
+#login h2{margin:0 0 6px}
+#login p{color:var(--muted);margin:0 0 16px}
+#login button{display:block;width:100%;margin-top:8px;padding:12px;font-weight:600;font-size:16px}
+#login button:hover{border-color:var(--acc);color:var(--acc)}
+</style>
+</head>
+<body>
+
+<div id="login"><div class="box">
+  <h2>🔥 A2Z DSA Tracker</h2>
+  <p>Who are you?</p>
+  <div id="loginBtns"></div>
+</div></div>
+
+<h1>🔥 A2Z DSA + Codeforces Tracker</h1>
+<p class="sub"><span id="range"></span> · ~6 hrs/day · a day counts for your streak when Sheet AM, Sheet PM, CF and Revise are done. Tap the CF box to cycle ✓ (done) → ✗ (no contest today, still counts) → empty. Matiks has its own separate streak. Each person has their own start date, set it in the box below.</p>
+
+<div class="top">
+  <span>Logged in as <b id="meName"></b></span>
+  <button id="switchUser">Switch user</button>
+  <label for="viewSel">Viewing progress of:</label>
+  <select id="viewSel"></select>
+  <label for="startDate">Start date:</label>
+  <input type="date" id="startDate">
+  <span class="pill" id="sync">…</span>
+</div>
+<div class="banner" id="banner"></div>
+<div class="ro" id="ro"></div>
+
+<div class="team" id="team"></div>
+
+<div class="stats">
+  <div class="stat"><b id="cur">0</b><span>Current streak (days)</span></div>
+  <div class="stat"><b id="best">0</b><span>Best streak</span></div>
+  <div class="stat"><b id="mat">0</b><span>Matiks streak (days)</span></div>
+  <div class="stat"><b id="dd">0/34</b><span>Days completed</span></div>
+  <div class="stat"><b id="pct">0%</b><span>Overall progress</span></div>
+</div>
+<div class="bar"><i id="fill"></i></div>
+
+<div class="wrap"><table>
+<thead><tr>
+<th class="c">#</th><th>Date</th><th>A2Z target</th>
+<th class="c">Sheet AM<br>3h</th><th class="c">Sheet PM<br>1.5h</th><th class="c">CF<br>contest</th><th class="c">Revise<br>0.5h</th>
+<th class="c">Matiks<br>streak</th><th>Status</th><th class="c">Streak</th><th>Daily notes</th>
+</tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+
+<div class="note">
+<h2>How to use it</h2>
+<ul>
+<li><b>Sheet AM / PM:</b> 5–6 A2Z problems a day. Try 30–40 min on your own before looking at a solution.</li>
+<li><b>CF:</b> on a Div 2/3/4 contest day, give the live contest (2–2.5 hrs) and upsolve; otherwise solve 2 problems rated 800–1200. Check codeforces.com/contests each week.</li>
+<li><b>Revise:</b> re-read today’s problems and note the patterns you struggled with.</li>
+<li><b>Daily notes:</b> write what you learned or got stuck on. It saves when you click out of the box.</li>
+<li>On contest days the sheet time shrinks, so leftover problems go to the backlog days (Day 17, 29 and 30).</li>
+<li>You can only edit your own progress. Pick another name in the dropdown to view theirs (read-only).</li>
+</ul>
+<h2 style="margin-top:12px">After Day 34 (the next two months)</h2>
+<ul>
+<li>Month 2: Heaps, Greedy, Binary Trees, BST</li>
+<li>Month 3: Graphs, DP (about 3 weeks), Tries, Advanced Strings</li>
+</ul>
+<p style="margin:10px 0 0"><button id="reset">Reset my progress</button></p>
+</div>
+
+<script>
+/* ========= SETUP: paste your Firebase Realtime Database URL here =========
+   Example: "https://my-project-default-rtdb.firebaseio.com"
+   (no trailing slash). Leave empty to run in offline/local-only mode. */
+var DB_URL = "https://a2z-dsa-tracker-a59be-default-rtdb.firebaseio.com/";
+/* ======================================================================== */
+
+var USERS=["Daksh Garg","Mayank Saini","Bhavya Mudgal","Naman Awana"];
+var TOPICS=[
+"Step 1: Patterns + basic maths (fast pass)",
+"Step 1: Basic recursion + hashing; Step 2: Selection, Bubble, Insertion sort",
+"Step 2: Merge, Quick sort; Step 3: Arrays (easy I)",
+"Arrays easy II (largest, rotate, move zeroes, union)",
+"Arrays medium I (2Sum, Kadane, Dutch flag, majority, stock)",
+"Arrays medium II (next permutation, leaders, rearrange, longest consecutive)",
+"Arrays medium III (matrix zeroes, rotate matrix, spiral, subarray sum k)",
+"Arrays hard I (Pascal, majority II, 3Sum, 4Sum)",
+"Arrays hard II (merge intervals, count inversions, reverse pairs, max product)",
+"Step 4: Binary Search on 1D arrays",
+"Binary Search on answers I (sqrt, Koko, bouquets, divisor)",
+"Binary Search on answers II (allocate books, painter’s, aggressive cows)",
+"BS on 2D + Step 5: Strings (basic + medium)",
+"Step 6: Linked List I (singly, doubly, basic ops)",
+"Linked List II (medium: middle, cycle, reverse, palindrome)",
+"Linked List III (hard: K-group reverse, clone with random, merge)",
+"BACKLOG + revision day (no new topic)",
+"Step 7: Recursion I (basics, parameterized and functional)",
+"Recursion II (subsequences, subsets, combination sum)",
+"Backtracking I (permutations, palindrome partition, word search)",
+"Backtracking II (N-Queens, Sudoku, rat in a maze)",
+"Step 8: Bit Manipulation I (basics, tricks)",
+"Bit Manipulation II (XOR problems, divide numbers, advanced)",
+"Step 9: Stack & Queue I (implementation, parentheses, conversions)",
+"Stack & Queue II (NSE/PGE, trapping rain water, sum of subarray minimums)",
+"Stack & Queue III (asteroid, largest rectangle, sliding window max, LRU)",
+"Step 10: Sliding Window & Two Pointers I",
+"Sliding Window & Two Pointers II (hard)",
+"BACKLOG day 1: finish every skipped problem",
+"BACKLOG day 2: finish every skipped problem",
+"Revise weak problems: Arrays + Binary Search (re-solve, no help)",
+"Revise weak problems: Linked List + Recursion",
+"Revise weak problems: Stack/Queue + Bit + Window; CF virtual contest",
+"Review notes, count what’s done, plan next month"
+];
+var N=TOPICS.length;
+var ME_KEY="a2z-me-v2",LOCAL_KEY="a2z-local-v2";
+var ALL={};           // {userName: {d0:{0:true,...,n:"note"}, d1:...}}
+USERS.forEach(function(u){ALL[u]={}});
+var me=null,view=null,pending=0,lastJSON="",online=!!DB_URL;
+
+try{me=localStorage.getItem(ME_KEY)}catch(e){}
+if(USERS.indexOf(me)<0)me=null;
+if(!online){try{var l=JSON.parse(localStorage.getItem(LOCAL_KEY)||"{}");USERS.forEach(function(u){if(l[u])ALL[u]=l[u]})}catch(e){}}
+
+var MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+var DEFAULT_START="2026-11-28";
+function startOf(u){var s=(ALL[u]&&ALL[u].start)||DEFAULT_START,p=String(s).split("-"),d=new Date(+p[0],+p[1]-1,+p[2]);return isNaN(d.getTime())?new Date(2026,10,28):d}
+function ymd(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function dt(i,u){var d=startOf(u);d.setDate(d.getDate()+i);return d}
+function today(u){var t=new Date(),a=new Date(t.getFullYear(),t.getMonth(),t.getDate());return Math.round((a-startOf(u))/864e5)}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function day(D,i){return D["d"+i]||{}}
+function g(D,i,k){return !!day(D,i)[k]}
+function cf(D,i){var v=day(D,i)[2];return v===true?1:(v||0)}
+function isDone(D,i){return g(D,i,0)&&g(D,i,1)&&cf(D,i)>0&&g(D,i,3)}
+
+function compute(D,u){
+ var t=today(u),streak=[],ms=[],m=0,s=0,best=0,done=0,ticks=0,i;
+ for(i=0;i<N;i++){
+  if(isDone(D,i)){s++;done++}else s=0;
+  streak[i]=s;if(s>best)best=s;
+  if(g(D,i,4))m++;else m=0;ms[i]=m;
+  if(g(D,i,0))ticks++;if(g(D,i,1))ticks++;if(cf(D,i)>0)ticks++;if(g(D,i,3))ticks++;
+ }
+ var cur=0,mc=0;
+ for(i=Math.min(t,N-1);i>=0;i--){if(isDone(D,i)){cur=streak[i];break}if(i<t)break}
+ for(i=Math.min(t,N-1);i>=0;i--){if(g(D,i,4)){mc=ms[i];break}if(i<t)break}
+ return {streak:streak,ms:ms,best:best,done:done,ticks:ticks,cur:cur,mc:mc,pct:Math.round(ticks/(N*4)*100)};
+}
+
+function render(){
+ if(!me)return;
+ var D=ALL[view]||{},R=compute(D,view),t=today(view),h="",i,ro=(view!==me),dis=ro?" disabled":"";
+ for(i=0;i<N;i++){
+  if(i%7===0)h+='<tr class="week"><td colspan="11">Week '+(i/7+1)+'</td></tr>';
+  var d=dt(i,view),dn=isDone(D,i),cls=(dn?"done ":"")+(i===t?"today":"");
+  var st=dn?'<span class="st d">Done</span>':(i<t?'<span class="st m">Missed / pending</span>':(i===t?'<span class="st p">Today</span>':'<span class="st p">Upcoming</span>'));
+  h+='<tr class="'+cls+'"><td class="c">'+(i+1)+'</td><td>'+DN[d.getDay()]+', '+d.getDate()+' '+MN[d.getMonth()]+'</td><td class="topic">'+TOPICS[i]+'</td>';
+  for(var k=0;k<4;k++){
+   if(k===2){var c=cf(D,i);h+='<td class="c"><button class="cf'+(c===1?' on':c===2?' x':'')+'" data-i="'+i+'"'+dis+' title="Tap: done / no contest / clear">'+(c===1?'✓':c===2?'✗':'')+'</button></td>'}
+   else h+='<td class="c"><input type="checkbox" data-i="'+i+'" data-k="'+k+'"'+(g(D,i,k)?' checked':'')+dis+'></td>';
+  }
+  h+='<td class="c"><input type="checkbox" data-i="'+i+'" data-k="4"'+(g(D,i,4)?' checked':'')+dis+'> <span class="fire">'+(R.ms[i]?'🔥'+R.ms[i]:'')+'</span></td>';
+  h+='<td>'+st+'</td><td class="c fire">'+(R.streak[i]?'🔥 '+R.streak[i]:'–')+'</td>';
+  h+='<td><input type="text" class="nt" data-i="'+i+'" data-k="n" maxlength="500" placeholder="'+(ro?'':'Add a note…')+'" value="'+esc(day(D,i).n)+'"'+dis+'></td></tr>';
+ }
+ document.getElementById("rows").innerHTML=h;
+ document.getElementById("mat").textContent=R.mc;
+ document.getElementById("cur").textContent=R.cur;
+ document.getElementById("best").textContent=R.best;
+ document.getElementById("dd").textContent=R.done+"/"+N;
+ document.getElementById("pct").textContent=R.pct+"%";
+ document.getElementById("fill").style.width=R.pct+"%";
+ var roEl=document.getElementById("ro");
+ roEl.style.display=ro?"block":"none";
+ roEl.textContent="👀 Viewing "+view+"'s progress (read-only). Switch the dropdown back to your name to edit.";
+ renderTeam();
+ updateStartUI();
+}
+
+function updateStartUI(){
+ var s=startOf(view),e=dt(N-1,view),f=function(d){return d.getDate()+" "+MN[d.getMonth()]+" "+d.getFullYear()};
+ var inp=document.getElementById("startDate");
+ inp.value=ymd(s);inp.disabled=(view!==me);
+ document.getElementById("range").textContent=f(s)+" – "+f(e);
+}
+
+function renderTeam(){
+ var h="";
+ USERS.forEach(function(u){
+  var R=compute(ALL[u]||{},u);
+  h+='<div class="tm'+(u===view?' sel':'')+'" data-u="'+u+'"><b>'+u+(u===me?' (you)':'')+'</b><span>🔥 '+R.cur+' streak · '+R.done+'/'+N+' days · '+R.pct+'%</span></div>';
+ });
+ document.getElementById("team").innerHTML=h;
+}
+
+/* ---------- storage ---------- */
+function setSync(txt,cls){var e=document.getElementById("sync");e.textContent=txt;e.className="pill "+(cls||"")}
+function saveLocal(){try{localStorage.setItem(LOCAL_KEY,JSON.stringify(ALL))}catch(e){}}
+function saveDay(i){
+ if(!online){saveLocal();return}
+ pending++;setSync("Saving…");
+ fetch(DB_URL+"/users/"+me+"/d"+i+".json",{method:"PUT",body:JSON.stringify(ALL[me]["d"+i]||null)})
+  .then(function(r){if(!r.ok)throw 0;setSync("● Live","live")})
+  .catch(function(){setSync("Save failed – check connection","err")})
+  .then(function(){pending--});
+}
+function saveStart(){
+ if(!online){saveLocal();return}
+ pending++;setSync("Saving…");
+ fetch(DB_URL+"/users/"+me+"/start.json",{method:"PUT",body:JSON.stringify(ALL[me].start||null)})
+  .then(function(r){if(!r.ok)throw 0;setSync("● Live","live")})
+  .catch(function(){setSync("Save failed – check connection","err")})
+  .then(function(){pending--});
+}
+function poll(){
+ if(!online||pending>0)return;
+ fetch(DB_URL+"/users.json").then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(txt){
+  setSync("● Live","live");
+  if(txt===lastJSON||pending>0)return;
+  var a=document.activeElement;
+  if(a&&a.classList&&a.classList.contains("nt")&&!a.disabled)return; // don't interrupt typing
+  lastJSON=txt;
+  var data=JSON.parse(txt)||{};
+  USERS.forEach(function(u){ALL[u]=data[u]||{}});
+  render();
+ }).catch(function(){setSync("Offline – retrying…","err")});
+}
+
+/* ---------- login / view ---------- */
+function showLogin(){
+ var h="";USERS.forEach(function(u){h+='<button data-u="'+u+'">'+u+'</button>'});
+ document.getElementById("loginBtns").innerHTML=h;
+ document.getElementById("login").style.display="flex";
+}
+function enter(u){
+ me=u;view=u;
+ try{localStorage.setItem(ME_KEY,u)}catch(e){}
+ document.getElementById("login").style.display="none";
+ document.getElementById("meName").textContent=u;
+ var s="";USERS.forEach(function(x){s+='<option value="'+x+'"'+(x===u?' selected':'')+'>'+x+(x===u?' (me)':'')+'</option>'});
+ document.getElementById("viewSel").innerHTML=s;
+ render();poll();
+}
+function setView(u){view=u;document.getElementById("viewSel").value=u;render()}
+
+document.getElementById("loginBtns").addEventListener("click",function(e){var u=e.target.getAttribute("data-u");if(u)enter(u)});
+document.getElementById("switchUser").addEventListener("click",function(){showLogin()});
+document.getElementById("startDate").addEventListener("change",function(e){
+ if(view!==me||!e.target.value)return;
+ ALL[me].start=e.target.value;saveStart();render();
+});
+document.getElementById("viewSel").addEventListener("change",function(e){setView(e.target.value)});
+document.getElementById("team").addEventListener("click",function(e){var c=e.target.closest(".tm");if(c)setView(c.getAttribute("data-u"))});
+
+document.getElementById("rows").addEventListener("change",function(e){
+ if(view!==me)return;
+ var el=e.target,i=el.getAttribute("data-i"),k=el.getAttribute("data-k");
+ if(i===null)return;
+ var key="d"+i;if(!ALL[me][key])ALL[me][key]={};
+ if(k==="n"){ALL[me][key].n=el.value.trim()}else{ALL[me][key][k]=el.checked}
+ saveDay(i);
+ if(k!=="n")render();else renderTeam();
+});
+document.getElementById("rows").addEventListener("click",function(e){
+ var el=e.target;if(!el.classList||!el.classList.contains("cf")||view!==me)return;
+ var i=el.getAttribute("data-i"),key="d"+i;if(!ALL[me][key])ALL[me][key]={};
+ ALL[me][key][2]=(cf(ALL[me],i)+1)%3;
+ saveDay(i);render();
+});
+document.getElementById("reset").addEventListener("click",function(){
+ if(!confirm("Clear ALL of "+me+"'s progress and notes? This can't be undone."))return;
+ var sd=ALL[me].start;ALL[me]={};if(sd)ALL[me].start=sd;
+ if(online){pending++;fetch(DB_URL+"/users/"+me+".json",{method:"DELETE"}).catch(function(){}).then(function(){pending--;if(sd)saveStart()})}
+ else saveLocal();
+ render();
+});
+
+/* ---------- boot ---------- */
+var bn=document.getElementById("banner");
+if(!online){
+ bn.style.display="block";
+ bn.textContent="Offline mode: DB_URL is empty, so progress is saved only in this browser and other users can't see it. Set up Firebase (see README) to enable live tracking.";
+ setSync("Local only","err");
+}else{setInterval(poll,4000)}
+if(me){enter(me)}else{showLogin()}
+</script>
+</body>
+</html>
